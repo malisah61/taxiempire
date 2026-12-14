@@ -1,0 +1,1 @@
+{"name":"Taxi.EditTests","references":["Taxi.Runtime","Taxi.Editor"],"includePlatforms":["Editor"],"optionalUnityReferences":["TestAssemblies"]}

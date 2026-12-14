@@ -1,0 +1,34 @@
+name: validate
+on:
+  workflow_dispatch:
+  push:
+permissions:
+  contents: read
+jobs:
+  unity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: unity-validate-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/manifest.json') }}-${{ github.sha }}
+          restore-keys: unity-validate-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/manifest.json') }}-
+      - uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          versioning: None
+          targetPlatform: StandaloneLinux64
+          buildMethod: TaxiProject.Generate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-validate
+          path: |
+            artifacts/
+            Logs/*.log
+          if-no-files-found: ignore

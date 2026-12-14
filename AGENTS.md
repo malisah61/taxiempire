@@ -1,0 +1,4 @@
+# Taxi Empire
+Use Unity 6000.0.62f1, URP and C#. Keep the simulation deterministic and independent of UnityEngine. Use integer kuruş for ledger entries. Treat save schema changes as migrations and add failure and recovery tests. Never log or commit licenses, signing keys or passwords.
+Inspect repository status and Documentation/PROJECT_STATUS.md first. Preserve unrelated edits. Generate Assets/GeneratedTaxi only through TaxiProject.Generate. Let Unity issue asset GUIDs. Commit editor-produced metadata for permanent assets when available. Never hand-write serialized Unity references.
+Run EditMode, PlayMode and generation validation before release. Record actual results, blockers and next work in Documentation. Keep commits scoped. Report to the owner in Turkish and distinguish code, compilation, test and device evidence.
