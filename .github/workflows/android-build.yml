@@ -54,6 +54,5 @@ jobs:
         with:
           name: logs-android-build
           path: |
-            artifacts/
-            Logs/*.log
+            artifacts/*.txt
           if-no-files-found: ignore

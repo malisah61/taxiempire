@@ -41,6 +41,7 @@ public static class TaxiProject
         PlayerSettings.productName = "Taxi Empire";
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.mehmetalisahin.taxiempire");
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+        ConfigureTouch();
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var camera = new GameObject("City Camera").AddComponent<Camera>();
         camera.tag = "MainCamera";
@@ -76,6 +77,26 @@ public static class TaxiProject
             throw new BuildFailedException("Missing game references");
         if (!Camera.main || !GraphicsSettings.defaultRenderPipeline || !UnityEngine.Object.FindFirstObjectByType<Light>())
             throw new BuildFailedException("Scene generation failed");
+    }
+
+    static void ConfigureTouch()
+    {
+        // New projects can start with the legacy backend. Prefer Input System for player builds.
+        var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+        if (assets.Length == 0) return;
+        var player = new SerializedObject(assets[0]);
+        var input = player.FindProperty("activeInputHandler");
+        if (input == null || input.intValue != 0) return;
+        input.intValue = 1;
+        player.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    public static void Validate()
+    {
+        Generate();
+        Directory.CreateDirectory("artifacts");
+        File.WriteAllText("artifacts/generation.txt",
+            $"Unity {Application.unityVersion} | scene {Main} | URP, shader, camera, light, HUD and prefabs checked.");
     }
 
     static GameObject Model(string name, HarbourArt art, Material material)
@@ -121,12 +142,16 @@ public static class TaxiProject
         EditorUserBuildSettings.buildAppBundle = bundle;
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
-        PlayerSettings.Android.bundleVersionCode = int.Parse(Argument("androidVersionCode"));
+        if (!int.TryParse(Argument("androidVersionCode"), out int code) || code < 1 || code > 2100000000)
+            throw new BuildFailedException("Invalid Android version code");
+        PlayerSettings.Android.bundleVersionCode = code;
         PlayerSettings.Android.useCustomKeystore = bundle;
         if (bundle)
         {
             foreach (string key in new[]{"androidKeystoreName","androidKeystorePass","androidKeyaliasName","androidKeyaliasPass"})
                 if (string.IsNullOrWhiteSpace(Argument(key))) throw new BuildFailedException("Missing Android signing configuration");
+            if (!File.Exists(Argument("androidKeystoreName")))
+                throw new BuildFailedException("Missing upload keystore");
             PlayerSettings.Android.keystoreName = Argument("androidKeystoreName");
             PlayerSettings.Android.keystorePass = Argument("androidKeystorePass");
             PlayerSettings.Android.keyaliasName = Argument("androidKeyaliasName");
@@ -136,6 +161,10 @@ public static class TaxiProject
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         var report = BuildPipeline.BuildPlayer(new[]{Main}, path, BuildTarget.Android,
             bundle ? BuildOptions.None : BuildOptions.Development);
+        Directory.CreateDirectory("artifacts");
+        File.WriteAllText("artifacts/android.txt",
+            $"Unity {Application.unityVersion} | {report.summary.result} | code {code} | " +
+            $"{report.summary.totalErrors} errors, {report.summary.totalWarnings} warnings, {report.summary.totalSize} bytes.");
         if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Android build failed");
     }
 }

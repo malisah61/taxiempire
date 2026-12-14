@@ -40,6 +40,5 @@ jobs:
         with:
           name: logs-${{ matrix.mode }}
           path: |
-            artifacts/
-            Logs/*.log
+            artifacts/**/*.xml
           if-no-files-found: ignore

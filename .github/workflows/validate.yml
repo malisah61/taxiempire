@@ -23,12 +23,11 @@ jobs:
         with:
           versioning: None
           targetPlatform: StandaloneLinux64
-          buildMethod: TaxiProject.Generate
+          buildMethod: TaxiProject.Validate
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: logs-validate
           path: |
-            artifacts/
-            Logs/*.log
+            artifacts/*.txt
           if-no-files-found: ignore
