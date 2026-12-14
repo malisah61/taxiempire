@@ -1,3 +1,4 @@
+using Taxi;
 using System;
 using System.IO;
 using UnityEditor;
@@ -55,12 +56,45 @@ public static class TaxiProject
         sun.intensity = 1.35f;
         RenderSettings.ambientMode = AmbientMode.Flat;
         RenderSettings.ambientLight = Color.white * .68f;
+        var shader = Shader.Find("Taxi/Harbour");
+        if (!shader || ShaderUtil.ShaderHasError(shader)) throw new BuildFailedException("Harbour shader");
+        var material = Asset("Harbour", () => new Material(shader));
+        var city = Model("HarbourCity", new HarbourArt().City(new RoadGraph()), material);
+        var game = new GameObject("Taxi Empire").AddComponent<CityGame>();
+        game.settings = Asset("Economy", () => ScriptableObject.CreateInstance<FleetSettings>());
+        game.view = camera;
+        game.hud = CityHud.Create();
+        game.carPrefab = Prefab("Taxi", new HarbourArt().TaxiCar(), material);
+        game.riderPrefab = Prefab("Passenger", new HarbourArt().Person(), material);
+        if (!city || !game.settings.balance.Valid()) throw new BuildFailedException("Invalid city");
         AssetDatabase.SaveAssets();
         if (!EditorSceneManager.SaveScene(scene, Main)) throw new IOException(Main);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Main, true) };
         EditorSceneManager.OpenScene(Main);
+        var saved = UnityEngine.Object.FindFirstObjectByType<CityGame>();
+        if (!saved || !saved.carPrefab || !saved.riderPrefab || !saved.hud || !saved.settings)
+            throw new BuildFailedException("Missing game references");
         if (!Camera.main || !GraphicsSettings.defaultRenderPipeline || !UnityEngine.Object.FindFirstObjectByType<Light>())
             throw new BuildFailedException("Scene generation failed");
+    }
+
+    static GameObject Model(string name, HarbourArt art, Material material)
+    {
+        var mesh = Asset(name, () => new Mesh { name = name });
+        art.Write(mesh);
+        EditorUtility.SetDirty(mesh);
+        var model = new GameObject(name);
+        model.AddComponent<MeshFilter>().sharedMesh = mesh;
+        model.AddComponent<MeshRenderer>().sharedMaterial = material;
+        return model;
+    }
+
+    static GameObject Prefab(string name, HarbourArt art, Material material)
+    {
+        var model = Model(name, art, material);
+        var prefab = PrefabUtility.SaveAsPrefabAsset(model, Root + "/" + name + ".prefab");
+        UnityEngine.Object.DestroyImmediate(model);
+        return prefab;
     }
 
     static T Asset<T>(string name, Func<T> create) where T : UnityEngine.Object
