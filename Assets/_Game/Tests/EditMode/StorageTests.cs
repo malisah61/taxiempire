@@ -45,6 +45,38 @@ public class StorageTests
     }
 
     [Test]
+    public void InvalidSettlementCannotReplaceGoodSave()
+    {
+        var d = new Company { cash = 1200 };
+        store.Save(d);
+        d.phase = Phase.DroppingOffPassenger;
+        d.job = new Request { from = 1, to = 0, remaining = 1, premium = 100 };
+        d.timer = 1;
+        Assert.Throws<InvalidDataException>(() => store.Save(d));
+        Assert.AreEqual(Phase.Idle, store.Load().phase);
+    }
+
+    [Test]
+    public void ResumeFromEveryPhaseProducesIdenticalLedger()
+    {
+        var sim = new Dispatch(new RoadGraph(), new Balance());
+        var seen = new System.Collections.Generic.HashSet<Phase>();
+        for (int i = 0; i < 500; i++)
+        {
+            if (seen.Add(sim.Data.phase))
+            {
+                store.Save(sim.Data);
+                var restored = new Dispatch(new RoadGraph(), new Balance(), store.Load());
+                var original = new Dispatch(new RoadGraph(), new Balance(), JObject.FromObject(sim.Data).ToObject<Company>());
+                for (int step = 0; step < 600; step++) { original.Tick(); restored.Tick(); }
+                Assert.IsTrue(JToken.DeepEquals(JObject.FromObject(original.Data), JObject.FromObject(restored.Data)));
+            }
+            sim.Tick();
+        }
+        Assert.AreEqual(5, seen.Count);
+    }
+
+    [Test]
     public void MigrateAndProtectFutureSchema()
     {
         var json = JObject.FromObject(new Company { version = 1, cash = 123 });

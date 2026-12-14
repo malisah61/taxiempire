@@ -34,7 +34,20 @@ namespace Taxi
                 rideTicks < 0 || rideTicks > 864000 || queue == null || queue.Count > 4 ||
                 !Enum.IsDefined(typeof(Phase), phase) || string.IsNullOrEmpty(driver)) return false;
             foreach (var r in queue) if (!ValidRequest(r, graph)) return false;
-            return phase == Phase.Idle ? job == null && progress == 0 : ValidRequest(job, graph);
+            if (phase == Phase.Idle) return job == null && progress == 0 && timer == 0;
+            if (!ValidRequest(job, graph)) return false;
+            switch (phase)
+            {
+                case Phase.GoingToPickup:
+                    return paidBlocks == 0 && timer == 0;
+                case Phase.PickingUpPassenger:
+                    return paidBlocks == 0 && timer > 0 && progress == 0 && node == job.from;
+                case Phase.DrivingToDestination:
+                    return timer == 0 && node != job.to;
+                case Phase.DroppingOffPassenger:
+                    return paidBlocks > 0 && timer > 0 && progress == 0 && node == job.to;
+                default: return false;
+            }
         }
 
         static bool ValidRequest(Request r, RoadGraph graph) => r != null && graph.Contains(r.from)

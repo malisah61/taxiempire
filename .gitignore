@@ -15,3 +15,6 @@
 *.jks
 *.ulf
 .env
+!Tools/CoreTests.csproj
+/Tools/obj/
+/Tools/bin/
