@@ -17,6 +17,9 @@ jobs:
           dotnet-version: 8.0.x
       - run: dotnet test Tools/CoreTests.csproj --configuration Release
   unity:
+    permissions:
+      contents: read
+      checks: write
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
