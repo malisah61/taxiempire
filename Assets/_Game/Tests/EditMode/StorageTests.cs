@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Taxi;
 
@@ -67,9 +66,9 @@ public class StorageTests
             {
                 store.Save(sim.Data);
                 var restored = new Dispatch(new RoadGraph(), new Balance(), store.Load());
-                var original = new Dispatch(new RoadGraph(), new Balance(), JObject.FromObject(sim.Data).ToObject<Company>());
+                var original = new Dispatch(new RoadGraph(), new Balance(), SaveStore.Deserialize(SaveStore.Serialize(sim.Data)));
                 for (int step = 0; step < 600; step++) { original.Tick(); restored.Tick(); }
-                Assert.IsTrue(JToken.DeepEquals(JObject.FromObject(original.Data), JObject.FromObject(restored.Data)));
+                Assert.AreEqual(SaveStore.Serialize(original.Data), SaveStore.Serialize(restored.Data));
             }
             sim.Tick();
         }
@@ -79,12 +78,12 @@ public class StorageTests
     [Test]
     public void MigrateAndProtectFutureSchema()
     {
-        var json = JObject.FromObject(new Company { version = 1, cash = 123 });
-        var migrated = SaveStore.Migrate(json);
+        var json = "{\"version\":1,\"cash\":123,\"utc\":0}";
+        var migrated = SaveStore.Deserialize(json);
         Assert.AreEqual(2, migrated.version);
         Assert.AreEqual(123, migrated.cash);
-        json["version"] = 3;
-        Assert.Throws<NotSupportedException>(() => SaveStore.Migrate(json));
+        json = "{\"version\":3}";
+        Assert.Throws<NotSupportedException>(() => SaveStore.Deserialize(json));
     }
 
     [Test]

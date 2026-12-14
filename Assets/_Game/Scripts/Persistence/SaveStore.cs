@@ -26,8 +26,11 @@ namespace Taxi
                 return Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(payload)));
         }
 
-        public static Company Migrate(JObject json)
+        public static string Serialize(Company company) => JsonConvert.SerializeObject(company);
+
+        public static Company Deserialize(string payload)
         {
+            var json = JObject.Parse(payload);
             int schema = json.Value<int>("version");
             if (schema > 2) throw new NotSupportedException("Save requires a newer game");
             if (schema == 1)
@@ -46,7 +49,7 @@ namespace Taxi
             string payload = envelope.Value<string>("payload");
             if (payload == null || Hash(payload) != envelope.Value<string>("sha256"))
                 throw new InvalidDataException("Invalid checksum");
-            var d = Migrate(JObject.Parse(payload));
+            var d = Deserialize(payload);
             if (d == null || !d.Valid(graph)) throw new InvalidDataException("Invalid save");
             return d;
         }
@@ -82,7 +85,7 @@ namespace Taxi
         public void Save(Company data)
         {
             if (!data.Valid(graph)) throw new InvalidDataException("Invalid company");
-            string payload = JsonConvert.SerializeObject(data);
+            string payload = Serialize(data);
             var envelope = new JObject { ["payload"] = payload, ["sha256"] = Hash(payload) };
             string temp = path + ".tmp";
             byte[] bytes = Encoding.UTF8.GetBytes(envelope.ToString(Formatting.None));
