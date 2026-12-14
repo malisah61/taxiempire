@@ -41,7 +41,6 @@ public static class TaxiProject
         PlayerSettings.productName = "Taxi Empire";
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.mehmetalisahin.taxiempire");
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
-        ConfigureTouch();
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var camera = new GameObject("City Camera").AddComponent<Camera>();
         camera.tag = "MainCamera";
@@ -77,18 +76,6 @@ public static class TaxiProject
             throw new BuildFailedException("Missing game references");
         if (!Camera.main || !GraphicsSettings.defaultRenderPipeline || !UnityEngine.Object.FindFirstObjectByType<Light>())
             throw new BuildFailedException("Scene generation failed");
-    }
-
-    static void ConfigureTouch()
-    {
-        // New projects can start with the legacy backend. Prefer Input System for player builds.
-        var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
-        if (assets.Length == 0) return;
-        var player = new SerializedObject(assets[0]);
-        var input = player.FindProperty("activeInputHandler");
-        if (input == null || input.intValue != 0) return;
-        input.intValue = 1;
-        player.ApplyModifiedPropertiesWithoutUndo();
     }
 
     public static void Validate()
@@ -137,6 +124,9 @@ public static class TaxiProject
 
     public static void Android()
     {
+#if !ENABLE_INPUT_SYSTEM
+        throw new BuildFailedException("Enable Input System before starting the Editor for Android.");
+#else
         Generate();
         bool bundle = Argument("androidExportType") == "androidAppBundle";
         EditorUserBuildSettings.buildAppBundle = bundle;
@@ -166,5 +156,6 @@ public static class TaxiProject
             $"Unity {Application.unityVersion} | {report.summary.result} | code {code} | " +
             $"{report.summary.totalErrors} errors, {report.summary.totalWarnings} warnings, {report.summary.totalSize} bytes.");
         if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Android build failed");
+#endif
     }
 }
