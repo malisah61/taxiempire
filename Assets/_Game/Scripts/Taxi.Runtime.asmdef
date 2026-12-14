@@ -1,1 +1,1 @@
-{"name":"Taxi.Runtime","references":["Unity.InputSystem","Unity.ugui"]}
+{"name":"Taxi.Runtime","references":["Unity.InputSystem","UnityEngine.UI"]}
