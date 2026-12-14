@@ -1,0 +1,6 @@
+<linker>
+  <assembly fullname="Taxi.Runtime">
+    <type fullname="Taxi.Company" preserve="all"/>
+    <type fullname="Taxi.Request" preserve="all"/>
+  </assembly>
+</linker>
