@@ -34,3 +34,12 @@ jobs:
           path: |
             artifacts/*.txt
           if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unity-import
+          path: |
+            Assets/_Game.meta
+            Assets/_Game/**/*.meta
+            Packages/packages-lock.json
+            ProjectSettings/ProjectSettings.asset
+          if-no-files-found: error
