@@ -1,0 +1,63 @@
+name: android-build
+on:
+  push:
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/android-build.yml'
+  workflow_dispatch:
+    inputs:
+      format:
+        type: choice
+        options: [APK, AAB]
+        default: APK
+        required: true
+      versionCode:
+        type: number
+        default: 1
+        required: true
+permissions:
+  contents: read
+jobs:
+  unity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: unity-android-build-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/manifest.json') }}-${{ github.sha }}
+          restore-keys: unity-android-build-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/manifest.json') }}-
+      - uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          versioning: None
+          targetPlatform: Android
+          buildMethod: TaxiProject.Android
+          buildName: TaxiEmpire
+          androidVersionCode: ${{ inputs.versionCode || 1 }}
+          androidExportType: ${{ inputs.format == 'AAB' && 'androidAppBundle' || 'androidPackage' }}
+          androidKeystoreName: ${{ inputs.format == 'AAB' && 'upload.keystore' || '' }}
+          androidKeystoreBase64: ${{ inputs.format == 'AAB' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+          androidKeystorePass: ${{ inputs.format == 'AAB' && secrets.ANDROID_KEYSTORE_PASS || '' }}
+          androidKeyaliasName: ${{ inputs.format == 'AAB' && secrets.ANDROID_KEYALIAS_NAME || '' }}
+          androidKeyaliasPass: ${{ inputs.format == 'AAB' && secrets.ANDROID_KEYALIAS_PASS || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Taxi-${{ inputs.format || 'APK' }}
+          path: |
+            build/**/*.apk
+            build/**/*.aab
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-android-build
+          path: |
+            artifacts/*.txt
+          if-no-files-found: ignore

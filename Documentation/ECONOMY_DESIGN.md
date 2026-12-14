@@ -1,0 +1,4 @@
+# Pilot economy
+Amounts are integer kuruş. Default opening balance is ₺65. Base ₺18 plus ₺8 per occupied block and ₺0.30 per whole ride second, multiplied by 1 or 1.5 and an extra 5% per upgrade. Deduct ₺3 salary, ₺1.20 overhead and ₺0.85 per block including pickup travel. The net is posted once on exit. Excess losses stop at zero. First upgrade costs ₺50, subsequent prices scale linearly. Each five rides adds two movement units per tick up to driver rank 10. Three completed rides unlock a single ₺40 bonus.
+
+Offline income models three paid blocks and two empty blocks per cycle, capped by demand, speed and eight hours. Credit 25% of modeled positive operating profit, without advancing live trips or objectives. The high-water UTC mark rejects rollback and repeated claims. A local clock cannot prevent forward spoofing. Maintenance and multi-vehicle effects are future work.
