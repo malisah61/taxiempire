@@ -1,5 +1,11 @@
 name: android-build
 on:
+  push:
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/android-build.yml'
   workflow_dispatch:
     inputs:
       format:
@@ -31,11 +37,10 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           versioning: None
-
           targetPlatform: Android
           buildMethod: TaxiProject.Android
           buildName: TaxiEmpire
-          androidVersionCode: ${{ inputs.versionCode }}
+          androidVersionCode: ${{ inputs.versionCode || 1 }}
           androidExportType: ${{ inputs.format == 'AAB' && 'androidAppBundle' || 'androidPackage' }}
           androidKeystoreName: ${{ inputs.format == 'AAB' && 'upload.keystore' || '' }}
           androidKeystoreBase64: ${{ inputs.format == 'AAB' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
@@ -44,7 +49,7 @@ jobs:
           androidKeyaliasPass: ${{ inputs.format == 'AAB' && secrets.ANDROID_KEYALIAS_PASS || '' }}
       - uses: actions/upload-artifact@v4
         with:
-          name: Taxi-${{ inputs.format }}
+          name: Taxi-${{ inputs.format || 'APK' }}
           path: |
             build/**/*.apk
             build/**/*.aab

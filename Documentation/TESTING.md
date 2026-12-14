@@ -1,4 +1,4 @@
-Use Window → General → Test Runner to run EditMode and PlayMode. CI runs both on pushes. Generation validation also reopens the saved scene. Android artifacts require a separate manual build.
+Use Window → General → Test Runner to run EditMode and PlayMode. CI runs both on pushes. Generation validation also reopens the saved scene. Game and Android workflow changes trigger development APK builds. Signed bundles require a manual run.
 
 Run `dotnet test Tools/CoreTests.csproj` with .NET 8 for the engine-independent suite. The same simulation and storage sources can be compiled with Mono, Newtonsoft.Json 13.0.3 and NUnitLite 3.13.3. The local run used Mono 6.12.0.199. Coverage includes route closures, cancellation, nearest pickup, state transitions, single settlement, expenses, upgrades, driver rank, an hour of simulated movement, save recovery, migration, replay from every phase, rollback and the offline cap.
 
